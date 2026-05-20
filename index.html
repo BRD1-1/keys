@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Tool</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f7f8fa;
+      --border: #e2e5eb;
+      --text: #0f1117;
+      --text-muted: #6b7280;
+      --accent: #e53e3e;
+      --accent-hover: #c53030;
+      --accent-join: #2563eb;
+      --accent-join-hover: #1d4ed8;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-card: 0 4px 20px rgba(0,0,0,0.10);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --input-bg: #f7f8fa;
+      --tag-bg: #ede9fe;
+      --tag-text: #6d28d9;
+      --online-bg: #d1fae5;
+      --online-text: #065f46;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d0f14;
+      --surface: #161a23;
+      --surface2: #1e2330;
+      --border: #2a3040;
+      --text: #f0f2f5;
+      --text-muted: #8b95a8;
+      --accent: #fc5c5c;
+      --accent-hover: #e53e3e;
+      --accent-join: #3b82f6;
+      --accent-join-hover: #2563eb;
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+      --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+      --input-bg: #1e2330;
+      --tag-bg: #2d2060;
+      --tag-text: #a78bfa;
+      --online-bg: #064e3b;
+      --online-text: #6ee7b7;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #e53e3e, #9b2c2c);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .theme-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .theme-btn:hover { background: var(--border); }
+
+    /* ── Main layout ── */
+    .main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* ── Search ── */
+    .search-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 13px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(229,62,62,0.15);
+    }
+
+    .search-btn {
+      padding: 13px 24px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--accent-hover); }
+    .search-btn:active { transform: scale(0.97); }
+    .search-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ── Status messages ── */
+    .status-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+    .error-msg {
+      text-align: center;
+      color: var(--accent);
+      font-size: 0.9rem;
+      padding: 16px;
+      background: rgba(229,62,62,0.08);
+      border: 1px solid rgba(229,62,62,0.2);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 20px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-wrap { text-align: center; padding: 24px 0; }
+
+    /* ── Profile card ── */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      animation: fadeUp 0.3s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      background: var(--surface2);
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-placeholder {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: var(--text-muted);
+    }
+
+    .profile-info { flex: 1; min-width: 0; }
+
+    .display-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .username {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .tag-id {
+      background: var(--surface2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .tag-purple {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+
+    .join-btn {
+      padding: 10px 22px;
+      background: var(--accent-join);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .join-btn:hover { background: var(--accent-join-hover); }
+    .join-btn:active { transform: scale(0.97); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 22px 0;
+    }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    /* ── Toast ── */
+    .toast-container {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 11px 22px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.4s forwards;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .toast-icon { font-size: 1rem; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(12px); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 520px) {
+      .topbar { padding: 14px 16px; }
+      .profile-top { flex-direction: column; align-items: center; text-align: center; }
+      .tags { justify-content: center; }
+      .join-btn { width: 100%; justify-content: center; }
+      .hero h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">&#9651;</div>
+      RoTool
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+      <span id="themeIcon">&#9790;</span>
+      <span id="themeLabel">Dark</span>
+    </button>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="hero">
+      <h1>Roblox <span>Player Lookup</span></h1>
+      <p>Search any Roblox username to view their profile details.</p>
+    </div>
+
+    <div class="search-wrap">
+      <input
+        class="search-input"
+        id="usernameInput"
+        type="text"
+        placeholder="Enter a Roblox username..."
+        autocomplete="off"
+        spellcheck="false"
+        onkeydown="if(event.key==='Enter') lookupUser()"
+      />
+      <button class="search-btn" id="searchBtn" onclick="lookupUser()">Search</button>
+    </div>
+
+    <div id="resultArea"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ── Theme ── */
+    const root = document.documentElement.querySelector('body') || document.body;
+    let dark = false;
+    function toggleTheme() {
+      dark = !dark;
+      document.body.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = dark ? '☀' : '☾';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+
+    /* ── Toast ── */
+    function showToast(icon, msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span class="toast-icon">${icon}</span>${msg}`;
+      const container = document.getElementById('toastContainer');
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    /* ── Roblox API helpers ── */
+    const PROXY = 'https://api.allorigins.win/get?url=';
+
+    async function fetchJSON(url) {
+      const res = await fetch(PROXY + encodeURIComponent(url));
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+      return JSON.parse(data.contents);
+    }
+
+    async function getUserByName(username) {
+      const data = await fetchJSON(
+        `https://api.roblox.com/users/get-by-username?username=${encodeURIComponent(username)}`
+      );
+      if (data.errorMessage || !data.Id) throw new Error(data.errorMessage || 'User not found');
+      return data;
+    }
+
+    async function getUserInfo(userId) {
+      return fetchJSON(`https://users.roblox.com/v1/users/${userId}`);
+    }
+
+    async function getAvatar(userId) {
+      try {
+        const data = await fetchJSON(
+          `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=true`
+        );
+        return data.data?.[0]?.imageUrl || null;
+      } catch { return null; }
+    }
+
+    /* ── Lookup ── */
+    async function lookupUser() {
+      const input = document.getElementById('usernameInput');
+      const btn   = document.getElementById('searchBtn');
+      const area  = document.getElementById('resultArea');
+      const username = input.value.trim();
+
+      if (!username) {
+        showToast('⚠', 'Please enter a username.');
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Searching…';
+      area.innerHTML = `<div class="loading-wrap"><div class="spinner"></div></div>`;
+
+      try {
+        const basic    = await getUserByName(username);
+        const userId   = basic.Id;
+        const [info, avatarUrl] = await Promise.all([getUserInfo(userId), getAvatar(userId)]);
+
+        const displayName = info.displayName || info.name;
+        const uname       = info.name;
+
+        const avatarHTML = avatarUrl
+          ? `<img class="avatar-img" src="${avatarUrl}" alt="Avatar" onerror="this.style.display='none'" />`
+          : `<div class="avatar-placeholder">&#128100;</div>`;
+
+        area.innerHTML = `
+          <div class="profile-card" id="profileCard">
+            <div class="profile-top">
+              <div class="avatar-wrap">${avatarHTML}</div>
+              <div class="profile-info">
+                <div class="display-name">${escHtml(displayName)}</div>
+                <div class="username">@${escHtml(uname)}</div>
+                <div class="tags">
+                  <span class="tag tag-id">&#128274; ID: ${userId}</span>
+                  <span class="tag tag-purple">&#127918; Roblox</span>
+                </div>
+                <button class="join-btn" onclick="attemptJoin(${userId}, '${escAttr(displayName)}')">
+                  &#9655; Join Game
+                </button>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-label">User ID</div>
+                <div class="stat-value">${userId}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Username</div>
+                <div class="stat-value">${escHtml(uname)}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Display Name</div>
+                <div class="stat-value">${escHtml(displayName)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        area.innerHTML = `<div class="error-msg">&#10005; ${escHtml(err.message || 'User not found. Check the username and try again.')}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Search';
+      }
+    }
+
+    /* ── Join stub ── */
+    function attemptJoin(userId, displayName) {
+      showToast('&#128683;', `${displayName} is not currently online.`);
+    }
+
+    /* ── Sanitize helpers ── */
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function escAttr(str) {
+      return String(str).replace(/'/g,"\\'").replace(/"/g,'\\"');
+    }
+  </script>
+</body>
+</html>
